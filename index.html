@@ -264,7 +264,8 @@
         right: -20px;
       }
     }
-  </style>
+  </style> 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
@@ -432,7 +433,16 @@
     <p><a href="#contact">Contact Us</a></p>
     <p>© 2026 RLP MARKET. All rights reserved.</p>
   </footer>
+  <script>
+    // RLP MARKET - Supabase connection
+    const RLP_SUPABASE_URL = "https://pmwqbqybbufvsjcjjvor.supabase.co";
+    const RLP_SUPABASE_KEY = "sb_publishable_JddN2VQdQbCirJb2snXKNw_yoOrXuIl";
 
+    const supabaseClient = window.supabase.createClient(
+      RLP_SUPABASE_URL,
+      RLP_SUPABASE_KEY
+    );
+  </script>
   <script>
     let cart = [];
 
