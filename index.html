@@ -473,5 +473,78 @@
     }
   </script>
 
+ 
+<script>
+  async function loadCategories() {
+    const container = document.getElementById("categories-list");
+
+    if (!container) {
+      console.error("Categories container not found.");
+      return;
+    }
+
+    container.textContent = "Loading categories...";
+
+    const { data, error } = await supabaseClient
+      .from("categories")
+      .select("id, name, parent_id")
+      .eq("is_active", true)
+      .order("name", { ascending: true });
+
+    if (error) {
+      console.error("Error loading categories:", error);
+      container.textContent =
+        "Categories could not be loaded. Please try again later.";
+      return;
+    }
+
+    const mainCategories = data.filter(
+      category => category.parent_id === null
+    );
+
+    container.replaceChildren();
+
+    mainCategories.forEach(category => {
+      const card = document.createElement("div");
+      card.className = "category";
+
+      const heading = document.createElement("h3");
+      heading.textContent = category.name;
+      card.appendChild(heading);
+
+      const children = data.filter(
+        item => item.parent_id === category.id
+      );
+
+      if (children.length > 0) {
+        const details = document.createElement("details");
+
+        const summary = document.createElement("summary");
+        summary.textContent = "View " + children.length + " subcategories";
+        details.appendChild(summary);
+
+        const list = document.createElement("ul");
+
+        children.forEach(child => {
+          const listItem = document.createElement("li");
+          listItem.textContent = child.name;
+          list.appendChild(listItem);
+        });
+
+        details.appendChild(list);
+        card.appendChild(details);
+      }
+
+      container.appendChild(card);
+    });
+
+    if (mainCategories.length === 0) {
+      container.textContent = "No categories available.";
+    }
+  }
+
+  loadCategories();
+</script>
+ 
 </body>
 </html>
