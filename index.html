@@ -527,7 +527,7 @@
 
         children.forEach(child => {
           const listItem = document.createElement("li");
-          listItem.textContent = child.name;
+          listItem.appendChild(document.createTextNode(child.name));
           list.appendChild(listItem);
         });
 
