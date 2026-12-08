@@ -623,16 +623,9 @@ async function handleResetPassword(event) {
     }
 
     updateAccountStatus();
-
-    // Detect password recovery link
+    
+// Detect password recovery link
 window.supabaseClient.auth.onAuthStateChange((event, session) => {
-  const resetSection = document.getElementById("reset-password-section");
-
-  if (event === "PASSWORD_RECOVERY" && session) {
-    resetSection.style.display = "block";
-    document.getElementById("new-password").focus();
-  }
-});
   const resetSection = document.getElementById("reset-password-section");
 
   if (event === "PASSWORD_RECOVERY" && session) {
@@ -642,6 +635,7 @@ window.supabaseClient.auth.onAuthStateChange((event, session) => {
     resetSection.style.display = "none";
   }
 });
+
   </script>
 
  
