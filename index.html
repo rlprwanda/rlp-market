@@ -571,28 +571,33 @@ async function handleResetPassword(event) {
 
   message.textContent = "Password changed successfully! You can now log in.";
 }
-    async function handleLogin(event) {
-      event.preventDefault();
+     async function handleLogin(event) {
+  event.preventDefault();
 
-      const message = document.getElementById("auth-message");
-      message.textContent = "Logging in...";
+  const message = document.getElementById("auth-message");
+  message.textContent = "Logging in...";
 
-      const email = document.getElementById("login-email").value.trim();
-      const password = document.getElementById("login-password").value;
+  try {
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
 
-      const { data, error } = await window.supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-      });
+    const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
 
-      if (error) {
-        message.textContent = "Login error: " + error.message;
-        return;
-      }
-
-      message.textContent = "Welcome! You are logged in.";
-      updateAccountStatus();
+    if (error) {
+      message.textContent = "Login error: " + error.message;
+      return;
     }
+
+    message.textContent = "Welcome! You are logged in.";
+    await updateAccountStatus();
+
+  } catch (error) {
+    message.textContent = "Login failed: " + error.message;
+  }
+}
 
     async function handleLogout() {
       const { error } = await window.supabaseClient.auth.signOut();
