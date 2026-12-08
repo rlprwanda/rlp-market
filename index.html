@@ -521,44 +521,44 @@
       });
     }
     
+
     // RLP MARKET - Account Authentication
 
-    async function handleSignUp(event) {
-      event.preventDefault();
+async function handleSignUp(event) {
+  event.preventDefault();
 
-      const message = document.getElementById("auth-message");
-      message.textContent = "Creating your account...";
+  const message = document.getElementById("auth-message");
+  message.textContent = "Creating your account...";
 
-      const fullName = document.getElementById("signup-name").value.trim();
-      const phone = document.getElementById("signup-phone").value.trim();
-      const email = document.getElementById("signup-email").value.trim();
-      const password = document.getElementById("signup-password").value;
+  try {
+    const fullName = document.getElementById("signup-name").value.trim();
+    const phone = document.getElementById("signup-phone").value.trim();
+    const email = document.getElementById("signup-email").value.trim();
+    const password = document.getElementById("signup-password").value;
 
-      const { data, error } = await supabaseClient.auth.signUp({
-        email: email,
-        password: password,
-        options: {
-  emailRedirectTo: "https://rlprwanda.github.io/rlp-market/",
-  data: {
-    full_name: fullName,
-    phone: phone
+    const { data, error } = await window.supabaseClient.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        emailRedirectTo: "https://rlprwanda.github.io/rlp-market/",
+        data: {
+          full_name: fullName,
+          phone: phone
+        }
+      }
+    });
+
+    if (error) {
+      message.textContent = "Signup error: " + error.message;
+      return;
+    }
+
+    message.textContent = "Account created! Please check your email to confirm your account.";
+
+  } catch (error) {
+    message.textContent = "Signup failed: " + error.message;
   }
 }
-          data: {
-            full_name: fullName,
-            phone: phone
-          }
-        }
-      });
-
-      if (error) {
-        message.textContent = "Error: " + error.message;
-        return;
-      }
-
-      message.textContent =
-        "Account created! Please check your email to confirm your account.";
-    }
 
     // RLP MARKET - Reset Password
 async function handleResetPassword(event) {
