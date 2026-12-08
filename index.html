@@ -388,7 +388,7 @@
 <section class="section" id="account">
   <h2>My RLP MARKET Account</h2>
 
-  <div class="info-card" id="reset-password-section">
+  <div class="info-card" id="reset-password-section" style="display: none;">
   <h3>Reset Your Password</h3>
   <form onsubmit="handleResetPassword(event)">
     <label>New Password</label>
@@ -621,6 +621,13 @@ async function handleResetPassword(event) {
 
     // Detect password recovery link
 supabaseClient.auth.onAuthStateChange((event, session) => {
+  const resetSection = document.getElementById("reset-password-section");
+
+  if (event === "PASSWORD_RECOVERY" && session) {
+    resetSection.style.display = "block";
+    document.getElementById("new-password").focus();
+  }
+});
   const resetSection = document.getElementById("reset-password-section");
 
   if (event === "PASSWORD_RECOVERY" && session) {
