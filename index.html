@@ -690,6 +690,46 @@ async function handleResetPassword(event) {
 }
 
 updateAccountStatus();
+
+    // Update My Profile
+async function handleUpdateProfile(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("auth-message");
+  message.textContent = "Saving your profile...";
+
+  try {
+    const { data, error } = await window.supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+      message.textContent = "Please log in first.";
+      return;
+    }
+
+    const fullName = document.getElementById("edit-profile-name").value.trim();
+    const phone = document.getElementById("edit-profile-phone").value.trim();
+
+    const { error: updateError } = await window.supabaseClient
+      .from("profiles")
+      .update({
+        full_name: fullName,
+        phone: phone
+      })
+      .eq("id", data.user.id);
+
+    if (updateError) {
+      message.textContent = "Update error: " + updateError.message;
+      return;
+    }
+
+    message.textContent = "Profile updated successfully!";
+
+    await updateAccountStatus();
+
+  } catch (error) {
+    message.textContent = "Profile update failed: " + error.message;
+  }
+}
     
 // Detect password recovery link
 window.supabaseClient.auth.onAuthStateChange((event, session) => {
