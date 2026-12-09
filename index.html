@@ -448,8 +448,9 @@
   <p><strong>Phone Number:</strong> <span id="profile-phone">Loading...</span></p>
 
   <p><strong>Email Address:</strong> <span id="profile-email">Loading...</span></p>
+    <button type="button" onclick="showEditProfile()">Edit Profile</button>
 
-  <form onsubmit="handleUpdateProfile(event)">
+    <form id="edit-profile-form" onsubmit="handleUpdateProfile(event)" style="display: none;">
     <label>Full Name</label>
     <input
       type="text"
@@ -466,6 +467,7 @@
     >
 
     <button type="submit">Save Profile Changes</button>
+      <button type="button" onclick="hideEditProfile()">Cancel</button>
   </form>
 </div>
 
@@ -729,6 +731,23 @@ async function handleUpdateProfile(event) {
   } catch (error) {
     message.textContent = "Profile update failed: " + error.message;
   }
+}
+    // Show Edit Profile Form
+function showEditProfile() {
+  const form = document.getElementById("edit-profile-form");
+
+  document.getElementById("edit-profile-name").value =
+    document.getElementById("profile-name").textContent;
+
+  document.getElementById("edit-profile-phone").value =
+    document.getElementById("profile-phone").textContent;
+
+  form.style.display = "block";
+}
+
+    // Hide Edit Profile Form
+function hideEditProfile() {
+  document.getElementById("edit-profile-form").style.display = "none";
 }
     
 // Detect password recovery link
