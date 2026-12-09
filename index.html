@@ -440,6 +440,15 @@
     <button type="button" onclick="handleLogout()">Logout</button>
   </div>
 
+    <div class="info-card" id="my-profile-section" style="display: none;">
+    <h3>My Profile</h3>
+
+    <p><strong>Full Name:</strong> <span id="profile-name">Loading...</span></p>
+
+    <p><strong>Phone Number:</strong> <span id="profile-phone">Loading...</span></p>
+
+    <p><strong>Email Address:</strong> <span id="profile-email">Loading...</span></p>
+  </div>
   <p id="auth-message"></p>
 </section>
 
@@ -620,15 +629,47 @@ async function handleResetPassword(event) {
     }
 
     async function updateAccountStatus() {
-      const { data } = await window.supabaseClient.auth.getUser();
-      const status = document.getElementById("account-status");
+  const { data, error } = await window.supabaseClient.auth.getUser();
 
-      status.textContent = data.user
-        ? "Logged in as: " + data.user.email
-        : "You are not logged in.";
-    }
+  const status = document.getElementById("account-status");
+  const profileSection = document.getElementById("my-profile-section");
 
-    updateAccountStatus();
+  if (error || !data.user) {
+    status.textContent = "You are not logged in.";
+    profileSection.style.display = "none";
+    return;
+  }
+
+  const user = data.user;
+
+  status.textContent = "Logged in as: " + user.email;
+
+  const { data: profile, error: profileError } =
+    await window.supabaseClient
+      .from("profiles")
+      .select("full_name, phone")
+      .eq("id", user.id)
+      .single();
+
+  if (profileError) {
+    profileSection.style.display = "none";
+    console.error("Profile error:", profileError.message);
+    return;
+  }
+
+  document.getElementById("profile-name").textContent =
+    profile.full_name || "Not provided";
+
+  document.getElementById("profile-phone").textContent =
+    profile.phone || "Not provided";
+
+  document.getElementById("profile-email").textContent =
+    user.email || "Not provided";
+
+  profileSection.style.display = "block";
+}
+
+updateAccountStatus();
     
 // Detect password recovery link
 window.supabaseClient.auth.onAuthStateChange((event, session) => {
