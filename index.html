@@ -440,16 +440,36 @@
     <button type="button" onclick="handleLogout()">Logout</button>
   </div>
 
-    <div class="info-card" id="my-profile-section" style="display: none;">
-    <h3>My Profile</h3>
+  <div class="info-card" id="my-profile-section" style="display: none;">
+  <h3>My Profile</h3>
 
-    <p><strong>Full Name:</strong> <span id="profile-name">Loading...</span></p>
+  <p><strong>Full Name:</strong> <span id="profile-name">Loading...</span></p>
 
-    <p><strong>Phone Number:</strong> <span id="profile-phone">Loading...</span></p>
+  <p><strong>Phone Number:</strong> <span id="profile-phone">Loading...</span></p>
 
-    <p><strong>Email Address:</strong> <span id="profile-email">Loading...</span></p>
-  </div>
-  <p id="auth-message"></p>
+  <p><strong>Email Address:</strong> <span id="profile-email">Loading...</span></p>
+
+  <form onsubmit="handleUpdateProfile(event)">
+    <label>Full Name</label>
+    <input
+      type="text"
+      id="edit-profile-name"
+      placeholder="Enter your full name"
+      required
+    >
+
+    <label>Phone Number</label>
+    <input
+      type="tel"
+      id="edit-profile-phone"
+      placeholder="Enter your phone number"
+    >
+
+    <button type="submit">Save Profile Changes</button>
+  </form>
+</div>
+
+<p id="auth-message"></p>
 </section>
 
   <section class="section info-section" id="seller">
