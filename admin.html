@@ -1,1 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RLP MARKET | Admin Dashboard</title>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f7f5fc;
+      color: #28223a;
+    }
+
+    .hidden { display: none !important; }
+
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: white;
+      padding: 35px;
+      border-radius: 16px;
+      box-shadow: 0 8px 35px rgba(50, 30, 90, .10);
+    }
+
+    .brand {
+      color: #6636a5;
+      font-size: 27px;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #777;
+      margin-bottom: 28px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0 16px;
+      border: 1px solid #ddd5ed;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-weight: bold;
+    }
+
+    .primary-btn {
+      background: #6636a5;
+      color: white;
+      width: 100%;
+    }
+
+    .primary-btn:hover { background: #512887; }
+
+    #message {
+      color: #b42318;
+      font-size: 14px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: #6636a5;
+      color: white;
+      padding: 18px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .topbar h2 { margin: 0; }
+
+    .logout-btn {
+      background: #fff;
+      color: #6636a5;
+    }
+
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 65px);
+    }
+
+    .sidebar {
+      width: 230px;
+      background: white;
+      padding: 25px 15px;
+      border-right: 1px solid #eee;
+    }
+
+    .sidebar button {
+      width: 100%;
+      background: transparent;
+      color: #514565;
+      text-align: left;
+      margin-bottom: 8px;
+    }
+
+    .sidebar button:hover,
+    .sidebar button.active {
+      background: #eee7fa;
+      color: #6636a5;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+      min-width: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 18px;
+      margin: 22px 0;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      border-left: 5px solid #9b73d0;
+      box-shadow: 0 3px 12px rgba(40, 20, 70, .05);
+    }
+
+    .stat-card h3 {
+      color: #777;
+      font-size: 14px;
+      margin-top: 0;
+    }
+
+    .stat-card strong {
+      font-size: 27px;
+      color: #6636a5;
+    }
+
+    .panel {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-top: 20px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    th, td {
+      padding: 13px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+
+    th { color: #6636a5; }
+
+    .status {
+      background: #fff2d6;
+      color: #956300;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    @media(max-width: 700px) {
+      .layout { display: block; }
+      .sidebar { width: 100%; display: flex; overflow-x: auto; }
+      .sidebar button { min-width: 110px; }
+      .main { padding: 18px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ADMIN LOGIN -->
+<section id="loginSection" class="login-wrapper">
+  <div class="login-card">
+    <div class="brand">RLP MARKET</div>
+    <p class="subtitle">Administrator Login</p>
+
+    <form id="loginForm">
+      <label>Email Address</label>
+      <input type="email" id="email" required
+             placeholder="Admin email">
+
+      <label>Password</label>
+      <input type="password" id="password" required
+             placeholder="Enter password">
+
+      <button type="submit" class="primary-btn" id="loginButton">
+        Login to Dashboard
+      </button>
+    </form>
+
+    <div id="message"></div>
+  </div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="dashboardSection" class="hidden">
+
+  <header class="topbar">
+    <h2>RLP MARKET Admin</h2>
+    <button class="logout-btn" id="logoutButton">Logout</button>
+  </header>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <button class="active" data-page="overview">Overview</button>
+      <button data-page="sellers">Sellers</button>
+      <button data-page="products">Products</button>
+      <button data-page="orders">Orders</button>
+      <button data-page="categories">Categories</button>
+    </aside>
+
+    <main class="main">
+
+      <div id="overviewPage">
+        <h2>Dashboard Overview</h2>
+        <p>Welcome to RLP MARKET Administration.</p>
+
+        <div class="stats">
+          <div class="stat-card">
+            <h3>Total Products</h3>
+            <strong id="totalProducts">0</strong>
+          </div>
+
+          <div class="stat-card">
+            <h3>Pending Products</h3>
+            <strong id="pendingProducts">0</strong>
+          </div>
+
+          <div class="stat-card">
+            <h3>Seller Applications</h3>
+            <strong id="totalSellers">0</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>System Status</h3>
+          <p id="systemStatus">Loading dashboard data...</p>
+        </div>
+      </div>
+
+      <div id="sellersPage" class="hidden">
+        <h2>Seller Management</h2>
+        <div class="panel">
+          <p id="sellerMessage">Loading seller applications...</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Business Name</th>
+                <th>Owner</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="sellersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="productsPage" class="hidden">
+        <h2>Product Management</h2>
+        <div class="panel">
+          <p id="productMessage">Loading products...</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Price (RWF)</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="productsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="ordersPage" class="hidden">
+        <h2>Order Management</h2>
+        <div class="panel">
+          Orders management will be configured in the next stage.
+        </div>
+      </div>
+
+      <div id="categoriesPage" class="hidden">
+        <h2>Category Management</h2>
+        <div class="panel">
+          Category management will be configured in the next stage.
+        </div>
+      </div>
+
+    </main>
+  </div>
+</section>
+
+<script>
+
+  const RLP_SUPABASE_URL = "https://pmwqbqybbufvsjcjjvor.supabase.co";
+  const RLP_SUPABASE_KEY = "sb_publishable_JddN2VQdQbCirJb2snXKNw_yoOrXuIl";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const loginSection = document.getElementById("loginSection");
+  const dashboardSection = document.getElementById("dashboardSection");
+  const message = document.getElementById("message");
+
+  async function verifyAdmin() {
+    const { data: { session }, error } =
+      await client.auth.getSession();
+
+    if (error || !session) {
+      showLogin();
+      return;
+    }
+
+    const { data, error: adminError } =
+      await client.rpc("is_admin");
+
+    if (adminError || data !== true) {
+      await client.auth.signOut();
+      showLogin();
+      message.textContent =
+        "Access denied. This account is not an administrator.";
+      return;
+    }
+
+    loginSection.classList.add("hidden");
+    dashboardSection.classList.remove("hidden");
+
+    await loadDashboard();
+  }
+
+  function showLogin() {
+    dashboardSection.classList.add("hidden");
+    loginSection.classList.remove("hidden");
+  }
+
+  document.getElementById("loginForm")
+    .addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const button = document.getElementById("loginButton");
+      button.disabled = true;
+      button.textContent = "Checking...";
+      message.textContent = "";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      button.disabled = false;
+      button.textContent = "Login to Dashboard";
+
+      if (error) {
+        message.textContent = error.message;
+        return;
+      }
+
+      await verifyAdmin();
+    });
+
+  document.getElementById("logoutButton")
+    .addEventListener("click", async () => {
+      await client.auth.signOut();
+      showLogin();
+    });
+
+  async function loadDashboard() {
+    document.getElementById("systemStatus").textContent =
+      "Loading information...";
+
+    const [productsResult, sellersResult] = await Promise.all([
+      client.from("products")
+        .select("id, name, price, stock, status, created_at")
+        .order("created_at", { ascending: false }),
+
+      client.rpc("admin_get_seller_applications")
+    ]);
+
+    if (productsResult.error) {
+      document.getElementById("productMessage").textContent =
+        productsResult.error.message;
+      document.getElementById("systemStatus").textContent =
+        "Products could not be loaded.";
+      return;
+    }
+
+    if (sellersResult.error) {
+      document.getElementById("sellerMessage").textContent =
+        sellersResult.error.message;
+    }
+
+    const products = productsResult.data || [];
+    const sellers = sellersResult.data || [];
+
+    document.getElementById("totalProducts").textContent =
+      products.length;
+
+    document.getElementById("pendingProducts").textContent =
+      products.filter(p => p.status === "pending").length;
+
+    document.getElementById("totalSellers").textContent =
+      sellers.length;
+
+    document.getElementById("systemStatus").textContent =
+      "Dashboard connected successfully to Supabase.";
+
+    renderProducts(products);
+    renderSellers(sellers);
+  }
+
+  function renderProducts(products) {
+    const table = document.getElementById("productsTable");
+    const info = document.getElementById("productMessage");
+
+    table.innerHTML = "";
+
+    info.textContent = products.length
+      ? products.length + " products found."
+      : "No products found.";
+
+    products.forEach(product => {
+      const row = document.createElement("tr");
+
+      [
+        product.name,
+        Number(product.price).toLocaleString() + " RWF",
+        product.stock,
+        product.status,
+        new Date(product.created_at).toLocaleDateString()
+      ].forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "";
+        row.appendChild(cell);
+      });
+
+      table.appendChild(row);
+    });
+  }
+
+  function renderSellers(sellers) {
+    const table = document.getElementById("sellersTable");
+    const info = document.getElementById("sellerMessage");
+
+    table.innerHTML = "";
+
+    info.textContent = sellers.length
+      ? sellers.length + " seller applications found."
+      : "No seller applications found.";
+
+    sellers.forEach(seller => {
+      const row = document.createElement("tr");
+
+      const values = [
+        seller.business_name,
+        seller.full_name,
+        seller.business_phone,
+        seller.seller_status,
+        new Date(seller.application_date).toLocaleDateString()
+      ];
+
+      values.forEach((value, index) => {
+        const cell = document.createElement("td");
+        cell.textContent = value || "-";
+
+        if (index === 3) {
+          const badge = document.createElement("span");
+          badge.className = "status";
+          badge.textContent = value || "Unknown";
+          cell.textContent = "";
+          cell.appendChild(badge);
+        }
+
+        row.appendChild(cell);
+      });
+
+      table.appendChild(row);
+    });
+  }
+
+  document.querySelectorAll(".sidebar button")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".sidebar button")
+          .forEach(item => item.classList.remove("active"));
+
+        button.classList.add("active");
+
+        const page = button.dataset.page;
+
+        ["overview", "sellers", "products", "orders", "categories"]
+          .forEach(name => {
+            document.getElementById(name + "Page")
+              .classList.toggle("hidden", name !== page);
+          });
+      });
+    });
+
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      showLogin();
+    }
+  });
+
+  verifyAdmin();
+</script>
+
+</body>
+</html>
