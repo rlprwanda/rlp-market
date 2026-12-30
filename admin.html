@@ -302,6 +302,7 @@
                 <th>Stock</th>
                 <th>Status</th>
                 <th>Date</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody id="productsTable"></tbody>
@@ -449,35 +450,106 @@
     renderProducts(products);
     renderSellers(sellers);
   }
-
   function renderProducts(products) {
-    const table = document.getElementById("productsTable");
-    const info = document.getElementById("productMessage");
+  const table = document.getElementById("productsTable");
+  const info = document.getElementById("productMessage");
 
-    table.innerHTML = "";
+  table.innerHTML = "";
 
-    info.textContent = products.length
-      ? products.length + " products found."
-      : "No products found.";
+  info.textContent = products.length
+    ? products.length + " products found."
+    : "No products found.";
 
-    products.forEach(product => {
-      const row = document.createElement("tr");
+  products.forEach(product => {
+    const row = document.createElement("tr");
 
-      [
-        product.name,
-        Number(product.price).toLocaleString() + " RWF",
-        product.stock,
-        product.status,
-        new Date(product.created_at).toLocaleDateString()
-      ].forEach(value => {
-        const cell = document.createElement("td");
-        cell.textContent = value ?? "";
-        row.appendChild(cell);
-      });
+    const values = [
+      product.name,
+      Number(product.price).toLocaleString() + " RWF",
+      product.stock,
+      product.status,
+      new Date(product.created_at).toLocaleDateString()
+    ];
 
-      table.appendChild(row);
+    values.forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value ?? "";
+      row.appendChild(cell);
     });
+
+    const actionsCell = document.createElement("td");
+
+    const approveBtn = document.createElement("button");
+    approveBtn.textContent = "Approve";
+    approveBtn.style.cssText =
+      "background:#16834a;color:white;margin:3px;";
+    approveBtn.onclick = () =>
+      updateProductStatus(product.id, "approved");
+
+    const rejectBtn = document.createElement("button");
+    rejectBtn.textContent = "Reject";
+    rejectBtn.style.cssText =
+      "background:#c0392b;color:white;margin:3px;";
+    rejectBtn.onclick = () =>
+      updateProductStatus(product.id, "rejected");
+
+    const suspendBtn = document.createElement("button");
+    suspendBtn.textContent = "Suspend";
+    suspendBtn.style.cssText =
+      "background:#956300;color:white;margin:3px;";
+    suspendBtn.onclick = () =>
+      updateProductStatus(product.id, "suspended");
+
+    actionsCell.append(
+      approveBtn,
+      rejectBtn,
+      suspendBtn
+    );
+
+    row.appendChild(actionsCell);
+    table.appendChild(row);
+  });
+}
+
+async function updateProductStatus(productId, newStatus) {
+  let rejectionReason = null;
+
+  if (newStatus === "rejected") {
+    rejectionReason = prompt(
+      "Please provide the reason for rejecting this product:"
+    );
+
+    if (!rejectionReason || !rejectionReason.trim()) {
+      alert("A rejection reason is required.");
+      return;
+    }
   }
+
+  const confirmed = confirm(
+    "Are you sure you want to change this product status to " +
+    newStatus + "?"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await client.rpc(
+    "admin_update_product_status",
+    {
+      p_product_id: productId,
+      p_new_status: newStatus,
+      p_rejection_reason: rejectionReason
+    }
+  );
+
+  if (error) {
+    alert("Product update failed: " + error.message);
+    return;
+  }
+
+  alert("Product status updated successfully.");
+
+  await loadDashboard();
+}
 
   function renderSellers(sellers) {
     const table = document.getElementById("sellersTable");
