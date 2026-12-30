@@ -283,6 +283,7 @@
                 <th>Phone</th>
                 <th>Status</th>
                 <th>Date</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody id="sellersTable"></tbody>
@@ -590,6 +591,46 @@ async function updateProductStatus(productId, newStatus) {
       table.appendChild(row);
     });
   }
+ 
+async function updateSellerStatus(sellerId, newStatus) {
+  let rejectionReason = null;
+
+  if (newStatus === "rejected") {
+    rejectionReason = prompt(
+      "Please provide the reason for rejecting this seller:"
+    );
+
+    if (!rejectionReason || !rejectionReason.trim()) {
+      alert("A rejection reason is required.");
+      return;
+    }
+  }
+
+  const confirmed = confirm(
+    "Are you sure you want to change this seller status to " +
+    newStatus + "?"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await client.rpc(
+    "admin_update_seller_status",
+    {
+      p_seller_id: sellerId,
+      p_new_status: newStatus,
+      p_rejection_reason: rejectionReason
+    }
+  );
+
+  if (error) {
+    alert("Seller update failed: " + error.message);
+    return;
+  }
+
+  alert("Seller status updated successfully.");
+
+  await loadDashboard();
+}
 
   document.querySelectorAll(".sidebar button")
     .forEach(button => {
