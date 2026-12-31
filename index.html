@@ -988,7 +988,7 @@ async function submitSellerApplication(event) {
   
     // RLP MARKET - Rwanda Smart Address System
 
-const NISR_URL =
+    window.RLP_NISR_URL =
   "https://gis-server.statistics.gov.rw/server/rest/services/Hosted/Village_Boundary_2022/FeatureServer/3/query";
 
 async function getNISRValues(field, where) {
@@ -1001,7 +1001,7 @@ async function getNISRValues(field, where) {
     f: "json"
   });
 
-  const response = await fetch(NISR_URL + "?" + params);
+  const response = await fetch(window.RLP_NISR_URL + "?" + params);
   const result = await response.json();
 
   if (!response.ok || result.error) {
